@@ -11,6 +11,41 @@
         FontFamily="Segoe UI">
 
     <Window.Resources>
+        <Style x:Key="FichaSeleccionable" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Tarjeta"
+                Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BordeBrush}"
+                BorderThickness="2"
+                CornerRadius="10"
+                Padding="8">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tarjeta"
+                        Property="BorderBrush"
+                        Value="{StaticResource MarfilBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Tarjeta"
+                        Property="BorderBrush"
+                        Value="{StaticResource AmarilloBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Tarjeta"
+                        Property="BorderBrush"
+                        Value="{StaticResource RojoBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <ItemsPanelTemplate x:Key="FilaTmdb">
             <StackPanel Orientation="Horizontal"/>
         </ItemsPanelTemplate>
@@ -69,7 +104,8 @@
                             Style="{StaticResource SidebarButtonStyle}"/>
 
                     <Button Content="Cerrar sesión"
-                            Style="{StaticResource SidebarButtonStyle}"/>
+                            Style="{StaticResource SidebarButtonStyle}"
+                            Click="CerrarSesion_Click"/>
 
                 </StackPanel>
 
@@ -273,6 +309,7 @@
                         </StackPanel>
 
                         <ListBox x:Name="CatalogoListBox"
+                                 ItemContainerStyle="{StaticResource FichaSeleccionable}"
                  Grid.Row="1"
                  SelectedValuePath="Key"
                  Background="Transparent"
@@ -286,42 +323,6 @@
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
 
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem">
-                                    <Setter Property="Margin" Value="0,0,12,12"/>
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="ListBoxItem">
-                                                <Border x:Name="Tarjeta"
-                                        Background="{StaticResource PanelBrush}"
-                                        BorderBrush="{StaticResource BordeBrush}"
-                                        BorderThickness="2"
-                                        CornerRadius="10"
-                                        Padding="8">
-                                                    <ContentPresenter/>
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="Tarjeta"
-                                                Property="BorderBrush"
-                                                Value="{StaticResource MarfilBrush}"/>
-                                                    </Trigger>
-                                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                                        <Setter TargetName="Tarjeta"
-                                                Property="BorderBrush"
-                                                Value="{StaticResource AmarilloBrush}"/>
-                                                    </Trigger>
-                                                    <Trigger Property="IsSelected" Value="True">
-                                                        <Setter TargetName="Tarjeta"
-                                                Property="BorderBrush"
-                                                Value="{StaticResource RojoBrush}"/>
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </ListBox.ItemContainerStyle>
 
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
@@ -345,8 +346,19 @@
                                        FontSize="11"
                                        Foreground="{StaticResource AmarilloBrush}"/>
                                         </Border>
+
+                                        <Button x:Name="AbrirResenaButton"
+                                                Content="Ver mi reseña"
+                                                Style="{StaticResource BotonDialogo}"
+                                                MinHeight="32" Padding="8,4" Margin="0,8,0,0"
+                                                Visibility="Collapsed"
+                                                Click="VerResena_Click"
+                                                AutomationProperties.Name="{Binding Value.Titulo, StringFormat=Ver mi reseña de {0}}"/>
                                     </StackPanel>
                                     <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding TieneResena}" Value="True">
+                                            <Setter TargetName="AbrirResenaButton" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding Value.Tipo}" Value="pelicula">
                                             <Setter TargetName="EtiquetaTipo" Property="Text" Value="Película"/>
                                         </DataTrigger>
@@ -360,115 +372,132 @@
                     </Grid>
                 </TabItem>
 
-                <!-- MIS RESEÑAS -->
                 <TabItem Header="Reseñas">
-
-                    <Grid Background="{StaticResource CarbonBrush}"
-                          Margin="20">
-
+                    <Grid Margin="24">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="320"/>
+                            <ColumnDefinition Width="290"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <!-- COLUMNA IZQUIERDA: FORMULARIO -->
-                        <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                        <TextBlock Grid.ColumnSpan="2" Text="Mis reseñas"
+                                   Style="{StaticResource TituloDialogo}"
+                                   FontSize="32" Margin="0,0,0,16"/>
 
-                            <TextBlock Text="MIS RESEÑAS"
-                                       FontSize="30"
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource MarfilBrush}"
-                                       Margin="0,0,0,10"/>
+                        <ScrollViewer Grid.Row="1" Margin="0,0,18,0"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <Border Style="{StaticResource SuperficieDialogo}" Padding="16"
+                                    VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock Text="Tu reseña" Style="{StaticResource TituloDialogo}"
+                                               FontSize="20" Margin="0,0,0,14"/>
+                                    <Label Content="_Película o serie" Target="{Binding ElementName=ContenidoComboBox}"
+                                           Style="{StaticResource EtiquetaCampoDialogo}"/>
+                                    <ComboBox x:Name="ContenidoComboBox"
+                                              Style="{StaticResource SelectorDialogo}"
+                                              DisplayMemberPath="Value.Titulo" SelectedValuePath="Key"
+                                              Margin="0,0,0,12"/>
 
-                            <TextBlock Text="Tus valoraciones privadas de películas y series."
-                                       FontSize="14"
-                                       Foreground="{StaticResource MarfilBrush}"
-                                       TextWrapping="Wrap"
-                                       Margin="0,0,0,20"/>
+                                    <Label Content="P_untuación (1–10)" Target="{Binding ElementName=PuntuacionTextBox}"
+                                           Style="{StaticResource EtiquetaCampoDialogo}"/>
+                                    <TextBox x:Name="PuntuacionTextBox"
+                                             Style="{StaticResource TextoDialogo}"
+                                             Margin="0,0,0,12"/>
 
-                            <TextBlock Text="Contenido"
-                                       Foreground="{StaticResource MarfilBrush}"
-                                       Margin="0,0,0,4"/>
-                            <ComboBox x:Name="ContenidoComboBox"
-                                      DisplayMemberPath="Value.Titulo"
-                                      SelectedValuePath="Key"
-                                      Height="32"
-                                      Margin="0,0,0,12"/>
+                                    <Label Content="_Comentario" Target="{Binding ElementName=ComentarioTextBox}"
+                                           Style="{StaticResource EtiquetaCampoDialogo}"/>
+                                    <TextBox x:Name="ComentarioTextBox" Style="{StaticResource TextoDialogo}"
+                                             Height="108" TextWrapping="Wrap" AcceptsReturn="True"
+                                             VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+                                             Margin="0,0,0,12"/>
 
-                            <TextBlock Text="Puntuación (1-10)"
-                                       Foreground="{StaticResource MarfilBrush}"
-                                       Margin="0,0,0,4"/>
-                            <TextBox x:Name="PuntuacionTextBox"
-                                     Height="32"
-                                     Margin="0,0,0,12"/>
+                                    <WrapPanel Margin="0,0,0,8">
+                                        <Button x:Name="BtnGuardarResena" Content="Guardar"
+                                                Style="{StaticResource BotonPrincipalDialogo}"
+                                                Padding="11,6" Margin="0,0,6,6" Click="GuardarResena_Click"/>
+                                        <Button x:Name="BtnNuevaResena" Content="Nueva"
+                                                Style="{StaticResource BotonDialogo}"
+                                                Padding="11,6" Margin="0,0,6,6" Click="NuevaResena_Click"/>
+                                        <Button x:Name="BtnEliminarResena" Content="Eliminar"
+                                                Style="{StaticResource BotonDialogo}"
+                                                Padding="11,6" Margin="0,0,0,6" Click="EliminarResena_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="EstadoResenaTextBlock"
+                                               Style="{StaticResource EstadoDialogo}"/>
+                                </StackPanel>
+                            </Border>
+                        </ScrollViewer>
 
-                            <TextBlock Text="Comentario"
-                                       Foreground="{StaticResource MarfilBrush}"
-                                       Margin="0,0,0,4"/>
-                            <TextBox x:Name="ComentarioTextBox"
-                                     Height="100"
-                                     TextWrapping="Wrap"
-                                     AcceptsReturn="True"
-                                     VerticalScrollBarVisibility="Auto"
-                                     Margin="0,0,0,12"/>
+                        <Grid Grid.Row="1" Grid.Column="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button x:Name="BtnNuevaResena"
-                                        Content="Nuevo"
-                                        Width="90" Height="36"
-                                        Margin="0,0,8,0"
-                                        Click="NuevaResena_Click"/>
-                                <Button x:Name="BtnGuardarResena"
-                                        Content="Guardar"
-                                        Width="90" Height="36"
-                                        Margin="0,0,8,0"
-                                        Background="{StaticResource RojoBrush}"
-                                        Foreground="White"
-                                        Click="GuardarResena_Click"/>
-                                <Button x:Name="BtnEliminarResena"
-                                        Content="Eliminar"
-                                        Width="90" Height="36"
-                                        Click="EliminarResena_Click"/>
-                            </StackPanel>
-
-                            <TextBlock x:Name="EstadoResenaTextBlock"
-                                       Foreground="{StaticResource AmarilloBrush}"
-                                       TextWrapping="Wrap"/>
-
-                        </StackPanel>
-
-                        <!-- COLUMNA DERECHA: LISTA -->
-                        <StackPanel Grid.Column="1">
-
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <TextBlock Text="LISTA DE MIS RESEÑAS"
-                                           FontSize="18"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource MarfilBrush}"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,16,0"/>
-                                <Button x:Name="BtnActualizarResenas"
-                                        Content="Actualizar"
-                                        Width="100" Height="30"
+                            <DockPanel Margin="0,0,0,12">
+                                <Button x:Name="BtnActualizarResenas" DockPanel.Dock="Right" Content="Actualizar"
+                                        Style="{StaticResource BotonDialogo}"
+                                        MinHeight="34" Padding="10,4" Margin="8,0,0,0"
                                         Click="ActualizarResenas_Click"/>
-                            </StackPanel>
+                                <TextBlock x:Name="EstadoListaResenasTextBlock"
+                                           Foreground="{StaticResource MarfilBrush}" VerticalAlignment="Center"
+                                           TextWrapping="Wrap"/>
+                            </DockPanel>
 
-                            <TextBlock x:Name="EstadoListaResenasTextBlock"
-                                       Foreground="{StaticResource MarfilBrush}"
-                                       Margin="0,0,0,8"
-                                       TextWrapping="Wrap"/>
-
-                            <ListBox x:Name="MisResenasListBox"
-                                     MaxHeight="420"
-                                     DisplayMemberPath="Value.TituloAlCrear"
-                                     SelectedValuePath="Key"
-                                     SelectionChanged="MisResenasListBox_SelectionChanged"/>
-
-
-                        </StackPanel>
-
+                            <ListBox x:Name="MisResenasListBox" Grid.Row="1"
+                                     SelectedValuePath="Key" Background="Transparent" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ItemContainerStyle="{StaticResource FichaSeleccionable}"
+                                     SelectionChanged="MisResenasListBox_SelectionChanged">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Width="202" Height="146" ToolTip="{Binding Resena.Comentario}"
+                                              AutomationProperties.Name="{Binding Titulo}">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                <Viewbox Width="42" Height="63" Margin="0,0,9,0">
+                                                    <ContentPresenter Content="{Binding}"
+                                                                      ContentTemplate="{StaticResource PortadaFanVerse}"/>
+                                                </Viewbox>
+                                                <StackPanel Width="151" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Titulo}" ToolTip="{Binding Titulo}"
+                                                               Foreground="{StaticResource MarfilBrush}" FontWeight="SemiBold"
+                                                               TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Resena.Puntuacion, StringFormat={}{0}/10}"
+                                                               Foreground="{StaticResource AmarilloBrush}" Margin="0,4,0,0"/>
+                                                    <TextBlock x:Name="EtiquetaRetirada" Text="Contenido retirado"
+                                                               Foreground="{StaticResource AmarilloBrush}" FontSize="11"
+                                                               Visibility="Collapsed"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <TextBlock Grid.Row="1" Text="{Binding Resena.Comentario}"
+                                                       Foreground="{StaticResource MarfilBrush}"
+                                                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                                       MaxHeight="72" VerticalAlignment="Top"/>
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Retirado}" Value="True">
+                                                <Setter TargetName="EtiquetaRetirada" Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
                     </Grid>
-
                 </TabItem>
 
             </TabControl>
