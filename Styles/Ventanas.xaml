@@ -23,8 +23,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Window">
-                    <Border x:Name="Marco" Background="{TemplateBinding Background}"
-                            BorderBrush="{DynamicResource BordeBrush}" BorderThickness="1" CornerRadius="12">
+                    <views:MarcoVentana x:Name="Marco" Background="{TemplateBinding Background}"
+                                        BorderBrush="{DynamicResource BordeBrush}" BorderThickness="1" CornerRadius="12">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="42"/>
@@ -35,7 +35,7 @@
                                 <ContentPresenter/>
                             </AdornerDecorator>
                         </Grid>
-                    </Border>
+                    </views:MarcoVentana>
                     <ControlTemplate.Triggers>
                         <Trigger Property="WindowState" Value="Maximized">
                             <Setter TargetName="Marco" Property="BorderThickness" Value="0"/>
