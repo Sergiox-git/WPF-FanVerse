@@ -26,6 +26,15 @@ namespace FanVerse
 
         private readonly TmdbService _tmdb = new();
 
+        private sealed record FichaCatalogo(string Key, Contenido Value, bool TieneResena);
+
+        private sealed record FichaResena(string Key, Resena Resena, Contenido? Contenido)
+        {
+            public string Titulo => Contenido?.Titulo ?? Resena.TituloAlCrear;
+            public Uri? PosterUrl => Contenido?.PosterUrl;
+            public bool Retirado => Contenido is null;
+        }
+
         public MainWindow(SesionUsuario sesion)
         {
             _sesion = sesion;
@@ -33,6 +42,14 @@ namespace FanVerse
             ActualizarMenu();
 
             Loaded += async (_, _) => await CargarRankingsAsync();
+        }
+
+        private void CerrarSesion_Click(object sender, RoutedEventArgs e)
+        {
+            var login = new LoginWindow();
+            Application.Current.MainWindow = login;
+            login.Show();
+            Close();
         }
 
         private void Inicio_Click(object sender, RoutedEventArgs e)
@@ -98,7 +115,8 @@ namespace FanVerse
             try
             {
                 var contenidos = await _catalogo.ObtenerAsync(_sesion.IdToken);
-                CatalogoListBox.ItemsSource = contenidos;
+                ActualizarSelectorCatalogo(contenidos);
+                ActualizarFichasCatalogo();
 
                 // Después de un alta, seleccionamos el registro por su ID.
                 if (contenidoId is not null)
@@ -109,6 +127,8 @@ namespace FanVerse
                 EstadoCatalogoTextBlock.Text = contenidos.Count == 0
                     ? "El catálogo está vacío."
                     : $"Títulos encontrados: {contenidos.Count}";
+
+                await CargarMisResenasAsync();
             }
             catch (InvalidOperationException ex)
             {
@@ -157,7 +177,7 @@ namespace FanVerse
         }
         private async void EditarContenido_Click(object sender, RoutedEventArgs e)
         {
-            if (CatalogoListBox.SelectedItem is not KeyValuePair<string, Contenido> seleccionado)
+            if (CatalogoListBox.SelectedItem is not FichaCatalogo seleccionado)
             {
                 EstadoCatalogoTextBlock.Text = "Selecciona una película o serie para editar.";
                 return;
@@ -180,7 +200,7 @@ namespace FanVerse
 
         private async void EliminarContenido_Click(object sender, RoutedEventArgs e)
         {
-            if (CatalogoListBox.SelectedItem is not KeyValuePair<string, Contenido> seleccionado)
+            if (CatalogoListBox.SelectedItem is not FichaCatalogo seleccionado)
             {
                 EstadoCatalogoTextBlock.Text = "Selecciona una película o serie para eliminar.";
                 return;
@@ -303,29 +323,54 @@ namespace FanVerse
 
         private async void Resenas_Click(object sender, RoutedEventArgs e)
         {
+            await AbrirResenasAsync();
+        }
+
+        private async void VerResena_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { DataContext: FichaCatalogo ficha })
+            {
+                await AbrirResenasAsync(ficha.Key);
+            }
+        }
+
+        private async Task AbrirResenasAsync(string? contenidoId = null)
+        {
             MainTabs.SelectedIndex = 2;
             ActualizarMenu();
 
-            if (_catalogoCache.Count == 0)
-            {
-                await CargarContenidoParaSelectorAsync();
-            }
-
-            await CargarMisResenasAsync();
+            await CargarContenidoParaSelectorAsync();
+            await CargarMisResenasAsync(contenidoId);
         }
 
         private async Task CargarContenidoParaSelectorAsync()
         {
             try
             {
-                _catalogoCache = await _catalogo.ObtenerAsync(_sesion.IdToken);
-                ContenidoComboBox.ItemsSource = _catalogoCache;
+                ActualizarSelectorCatalogo(await _catalogo.ObtenerAsync(_sesion.IdToken));
             }
-            catch (Exception)
+            catch (Exception ex) when (
+                ex is InvalidOperationException or HttpRequestException or TaskCanceledException or JsonException)
             {
-                // La pestaña "Mi catálogo" ya informa de errores de lectura del catálogo.
-                // Aquí simplemente dejamos el selector vacío si la carga falla.
+                EstadoResenaTextBlock.Text = "No se pudo actualizar el selector de películas y series.";
             }
+        }
+
+        private void ActualizarSelectorCatalogo(Dictionary<string, Contenido> contenidos)
+        {
+            var seleccion = ContenidoComboBox.SelectedValue;
+            _catalogoCache = contenidos;
+            ContenidoComboBox.ItemsSource = contenidos;
+            ContenidoComboBox.SelectedValue = seleccion;
+        }
+
+        private void ActualizarFichasCatalogo()
+        {
+            var seleccion = CatalogoListBox.SelectedValue;
+            CatalogoListBox.ItemsSource = _catalogoCache
+                .Select(par => new FichaCatalogo(par.Key, par.Value, _misResenas.ContainsKey(par.Key)))
+                .ToList();
+            CatalogoListBox.SelectedValue = seleccion;
         }
 
         private async void ActualizarResenas_Click(object sender, RoutedEventArgs e)
@@ -333,15 +378,25 @@ namespace FanVerse
             await CargarMisResenasAsync();
         }
 
-        private async Task CargarMisResenasAsync()
+        private async Task CargarMisResenasAsync(string? contenidoId = null)
         {
             BtnActualizarResenas.IsEnabled = false;
             EstadoListaResenasTextBlock.Text = "Cargando tus reseñas…";
 
             try
             {
+                string? seleccion = contenidoId ?? MisResenasListBox.SelectedValue as string;
                 _misResenas = await _resenas.ObtenerTodasAsync(_sesion);
-                MisResenasListBox.ItemsSource = _misResenas;
+                MisResenasListBox.ItemsSource = _misResenas
+                    .Select(par => new FichaResena(par.Key, par.Value, _catalogoCache.GetValueOrDefault(par.Key)))
+                    .ToList();
+                MisResenasListBox.SelectedValue = seleccion;
+                if (contenidoId is not null && MisResenasListBox.SelectedItem is { } ficha)
+                {
+                    MisResenasListBox.ScrollIntoView(ficha);
+                }
+
+                ActualizarFichasCatalogo();
                 EstadoListaResenasTextBlock.Text = _misResenas.Count == 0
                     ? "Todavía no tienes reseñas."
                     : $"Reseñas guardadas: {_misResenas.Count}";
@@ -373,21 +428,20 @@ namespace FanVerse
 
         private void MisResenasListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (MisResenasListBox.SelectedValue is not string contenidoId
-                || !_misResenas.TryGetValue(contenidoId, out Resena? resena))
+            if (MisResenasListBox.SelectedItem is not FichaResena ficha)
             {
                 return;
             }
 
-            _contenidoIdSeleccionado = contenidoId;
+            _contenidoIdSeleccionado = ficha.Key;
+            ContenidoComboBox.SelectedValue = ficha.Key;
             ContenidoComboBox.IsEnabled = false;
-            PuntuacionTextBox.Text = resena.Puntuacion.ToString();
-            ComentarioTextBox.Text = resena.Comentario;
+            PuntuacionTextBox.Text = ficha.Resena.Puntuacion.ToString();
+            ComentarioTextBox.Text = ficha.Resena.Comentario;
 
-            bool contenidoRetirado = !_catalogoCache.ContainsKey(contenidoId);
-            EstadoResenaTextBlock.Text = contenidoRetirado
-                ? $"Editando reseña de «{resena.TituloAlCrear}» — Contenido retirado."
-                : $"Editando reseña de «{resena.TituloAlCrear}».";
+            EstadoResenaTextBlock.Text = ficha.Retirado
+                ? $"Editando reseña de «{ficha.Titulo}» · Contenido retirado."
+                : $"Editando reseña de «{ficha.Titulo}».";
         }
 
         private void NuevaResena_Click(object sender, RoutedEventArgs e)

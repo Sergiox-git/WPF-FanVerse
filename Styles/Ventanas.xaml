@@ -16,7 +16,7 @@
                 <shell:WindowChrome CaptionHeight="36"
                                     ResizeBorderThickness="6"
                                     GlassFrameThickness="0"
-                                    CornerRadius="0"
+                                    CornerRadius="12"
                                     UseAeroCaptionButtons="False"/>
             </Setter.Value>
         </Setter>
@@ -24,7 +24,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Window">
                     <Border x:Name="Marco" Background="{TemplateBinding Background}"
-                            BorderBrush="{DynamicResource BordeBrush}" BorderThickness="1">
+                            BorderBrush="{DynamicResource BordeBrush}" BorderThickness="1" CornerRadius="12">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="42"/>
@@ -39,6 +39,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="WindowState" Value="Maximized">
                             <Setter TargetName="Marco" Property="BorderThickness" Value="0"/>
+                            <Setter TargetName="Marco" Property="CornerRadius" Value="0"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -51,7 +52,7 @@
                         <shell:WindowChrome CaptionHeight="42"
                                             ResizeBorderThickness="0"
                                             GlassFrameThickness="0"
-                                            CornerRadius="0"
+                                            CornerRadius="12"
                                             UseAeroCaptionButtons="False"/>
                     </Setter.Value>
                 </Setter>
