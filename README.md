@@ -1,42 +1,57 @@
 # FanVerse
 
-Aplicación de escritorio WPF (.NET 10) para el módulo de Interfaces de 2.º DAM. Usa Firebase Authentication para el acceso, Firebase Realtime Database para persistir los datos, y TMDB como fuente de contenido importable.
 
-Cada persona del equipo implementa un CRUD completo:
 
-- **Raúl** — catálogo de películas y series (`feat/crud-catalogo`).
-- **Sergio** — reseñas y valoraciones privadas (`feat/crud-resenas`).
+Aplicación de escritorio para Windows desarrollada con C# y WPF como proyecto de 2.º de DAM. Usa Firebase Authentication para el inicio de sesión, Firebase Realtime Database para guardar el catálogo y TMDB para buscar e importar películas y series.
 
-## Requisitos
 
-- Windows con SDK de **.NET 10** instalado. Comprueba con:
-  ```powershell
-  dotnet --version
-  ```
-- Una cuenta en el proyecto de Firebase de FanVerse (Authentication habilitado con correo/contraseña).
 
-## Configuración y arranque
+## Arranque en Windows
 
-La app necesita dos variables de entorno:
 
-| Variable | Valor |
-|---|---|
-| `FIREBASE_API_KEY` | Clave web del proyecto (Firebase → Configuración del proyecto → General → "Web API Key") |
-| `FIREBASE_DB_URL` | URL base de la instancia de Realtime Database, **sin** `/catalogo.json` al final (ej. `https://fanverse-f8430-default-rtdb.europe-west1.firebasedatabase.app`) |
 
-**Opción A — Terminal (PowerShell):**
+Instala el SDK de .NET 10. Desde la carpeta que contiene `FanVerse.csproj`, configura estas variables en PowerShell:
+
+
+
 ```powershell
-$env:FIREBASE_API_KEY = "tu_clave_web"
-$env:FIREBASE_DB_URL = "https://fanverse-f8430-default-rtdb.europe-west1.firebasedatabase.app"
-dotnet run --project .\FanVerse.csproj
+
+$env:FIREBASE\_API\_KEY = "CLAVE\_WEB\_DE\_FIREBASE"
+
+$env:FIREBASE\_DB\_URL = "URL\_BASE\_DE\_REALTIME\_DATABASE"
+
+$env:TMDB\_READ\_TOKEN = "API\_READ\_ACCESS\_TOKEN\_DE\_TMDB"
+
+
+
+dotnet build .\\FanVerse.csproj
+
+dotnet run --project .\\FanVerse.csproj --no-build
+
 ```
 
-**Opción B — Visual Studio:**
-Proyecto → Propiedades → Debug → "Abrir la interfaz de perfiles de inicio" → añade ambas variables en "Variables de entorno". Estos valores se guardan en `Properties/launchSettings.json`, que está en `.gitignore` porque contiene la clave en texto plano — **no la subas al repositorio**.
 
-> `dotnet run` también lee `Properties/launchSettings.json` por defecto. Si tienes variables puestas ahí, tienen prioridad sobre las que pongas a mano en la terminal.
 
-Al arrancar, inicia sesión con una cuenta de Firebase Authentication ya creada.
+Usa la URL de Realtime Database sin `/catalogo.json`. Define las variables y arranca la aplicación en la misma terminal. Los valores reales se configuran en cada equipo.
+
+
+
+## Probar el catálogo
+
+
+
+1\. Inicia sesión con una cuenta de pruebas. Las cuentas autenticadas pueden leer el catálogo. Para escribir, el UID de la cuenta debe existir en `/editores/{uid}` con el valor booleano `true`.
+
+2\. Abre \*\*Mi catálogo\*\*, añade una película ficticia y comprueba que aparece en la lista. Edita el título, verifica en Firebase que el ID se conserva y elimina ese registro de prueba.
+
+3\. En \*\*Buscar en TMDB\*\*, importa una película y una serie. Comprueba que se guardan con `origen: "tmdb"`. Edita el título de una y repite la importación. FanVerse debe seleccionar el registro existente y conservar el título editado.
+
+4\. Abre \*\*Créditos\*\* para ver el logo y el aviso de TMDB.
+
+
+
+Las reseñas se vinculan al `contenidoId` de Firebase. El título es el texto que se muestra en la interfaz.
+
 
 ## Módulo de reseñas privadas (Sergio)
 
