@@ -7,7 +7,8 @@ using System.Windows.Threading;
 
 namespace FanVerse.Views;
 
-/// <summary>Mantiene el contenido de la ventana maximizada dentro del área de trabajo.</summary>
+/// Mantiene el contenido de la ventana 
+/// maximizada dentro del área de trabajo.
 public sealed class MarcoVentana : Border
 {
     private Window? _ventana;
@@ -23,6 +24,7 @@ public sealed class MarcoVentana : Border
     private void MarcoCargado(object sender, RoutedEventArgs e)
     {
         _ventana = Window.GetWindow(this);
+
         if (_ventana is null)
         {
             return;
@@ -31,6 +33,8 @@ public sealed class MarcoVentana : Border
         _ventana.StateChanged += VentanaCambiada;
         _ventana.LocationChanged += VentanaCambiada;
         _ventana.DpiChanged += VentanaDpiCambiado;
+
+        AplicarEsquinasDeWindows();
         SolicitarAjuste();
     }
 
@@ -95,11 +99,52 @@ public sealed class MarcoVentana : Border
         Padding = CalcularEspacioInterior(marco, trabajo, VisualTreeHelper.GetDpi(this));
     }
 
+    private void AplicarEsquinasDeWindows()
+    {
+        if (_ventana is null ||
+            !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        {
+            return;
+        }
+
+        nint identificador = new WindowInteropHelper(_ventana).Handle;
+
+        if (identificador == 0)
+        {
+            return;
+        }
+
+        const int atributoEsquinas = 33;
+
+        int preferencia = 2;
+
+        int resultado = DwmSetWindowAttribute(
+            identificador,
+            atributoEsquinas,
+            ref preferencia,
+            sizeof(int));
+
+        if (resultado < 0)
+        {
+            System.Diagnostics.Debug.WriteLine(
+                $"No se pudo aplicar el redondeo: 0x{resultado:X8}");
+        }
+    }
+
     internal static Thickness CalcularEspacioInterior(Rect marco, Rect trabajo, DpiScale dpi) =>
         new(Math.Max(0, trabajo.Left - marco.Left) / dpi.DpiScaleX,
             Math.Max(0, trabajo.Top - marco.Top) / dpi.DpiScaleY,
             Math.Max(0, marco.Right - trabajo.Right) / dpi.DpiScaleX,
             Math.Max(0, marco.Bottom - trabajo.Bottom) / dpi.DpiScaleY);
+
+
+    /// WINDOWS
+    
+    /// La siguiente parte permite que nuestro código se comunique con la API de Windows 
+    /// para obtener información sobre el monitor y aplicar ciertas configuraciones a la ventana. 
+    /// Esto incluye estructuras para representar rectángulos y la información del monitor, así 
+    /// como funciones importadas de las bibliotecas de Windows.
+
 
     [StructLayout(LayoutKind.Sequential)]
     private struct RectanguloNativo
@@ -125,4 +170,11 @@ public sealed class MarcoVentana : Border
     [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetMonitorInfo(nint monitor, ref InformacionMonitor informacion);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(
+        nint ventana,
+        int atributo,
+        ref int valor,
+        int tamano);
 }

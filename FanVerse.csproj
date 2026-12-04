@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+	<ApplicationIcon>Assets\Images\fanverse.ico</ApplicationIcon>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
@@ -9,12 +10,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Assets\Images\fanverse.ico" />
+    <None Remove="Assets\Images\fanverse_v2.ico" />
     <None Remove="Assets\Images\logo.png" />
     <None Remove="Assets\Images\logo_blanco.png" />
     <None Remove="Assets\Images\tmdb_logo.png" />
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\Images\fanverse.ico" />
+    <Resource Include="Assets\Images\fanverse_v2.ico" />
     <Resource Include="Assets\Images\logo.png" />
     <Resource Include="Assets\Images\logo_blanco.png" />
     <Resource Include="Assets\Images\tmdb_logo.png" />

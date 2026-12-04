@@ -13,10 +13,10 @@
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="shell:WindowChrome.WindowChrome">
             <Setter.Value>
-                <shell:WindowChrome CaptionHeight="36"
+                <shell:WindowChrome CaptionHeight="42"
                                     ResizeBorderThickness="6"
-                                    GlassFrameThickness="0"
-                                    CornerRadius="12"
+                                    GlassFrameThickness="1"
+                                    CornerRadius="0"
                                     UseAeroCaptionButtons="False"/>
             </Setter.Value>
         </Setter>
@@ -24,7 +24,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Window">
                     <views:MarcoVentana x:Name="Marco" Background="{TemplateBinding Background}"
-                                        BorderBrush="{DynamicResource BordeBrush}" BorderThickness="1" CornerRadius="12">
+                                        BorderBrush="{DynamicResource BordeBrush}" BorderThickness="0" CornerRadius="0">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="42"/>
@@ -51,8 +51,8 @@
                     <Setter.Value>
                         <shell:WindowChrome CaptionHeight="42"
                                             ResizeBorderThickness="0"
-                                            GlassFrameThickness="0"
-                                            CornerRadius="12"
+                                            GlassFrameThickness="1"
+                                            CornerRadius="0"
                                             UseAeroCaptionButtons="False"/>
                     </Setter.Value>
                 </Setter>

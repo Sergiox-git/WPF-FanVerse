@@ -21,7 +21,8 @@ namespace FanVerse
         private Dictionary<string, Contenido> _catalogoCache = new();
         private Dictionary<string, Resena> _misResenas = new();
 
-        // Clave (contenidoId) de la reseña que se está editando. Null = alta nueva.
+        // Clave (contenidoId) de la reseña que se está editando.
+        // Null = alta nueva.
         private string? _contenidoIdSeleccionado;
 
         private readonly TmdbService _tmdb = new();
